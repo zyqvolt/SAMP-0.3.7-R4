@@ -2,6 +2,7 @@
 
 #include "gui/cmdwindow.h"
 #include "main.h"
+#include "net/netgame.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
@@ -47,8 +48,8 @@ void CTextDrawSelection::ResetTextDraws()
 {
     if (!g_pNetGame)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* pool = *(BYTE**)(pools + 0x1c);
+    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    BYTE* pool = (BYTE*)pools->textDraws;
     if (!pool)
         return;
     for (int i = 0; i != 2304; ++i)
@@ -75,8 +76,8 @@ void CTextDrawSelection::UpdateHovered()
     ScreenToClient(*(HWND*)0xc97c1c, &point);
     if (!g_pNetGame)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* pool = *(BYTE**)(pools + 0x1c);
+    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    BYTE* pool = (BYTE*)pools->textDraws;
     if (!pool)
         return;
     int i = 0;
@@ -123,5 +124,5 @@ void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
     stream.Write(hoveredTextDrawId);
-    (*(RakClientInterface**)g_pNetGame)->RPC((int*)"S", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"S", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }

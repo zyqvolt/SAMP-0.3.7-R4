@@ -6,6 +6,7 @@
 #include "gui/gui.h"
 #include "gui/label.h"
 #include "main.h"
+#include "net/netgame.h"
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 
@@ -91,7 +92,7 @@ void CChatBubble::Draw()
         return;
     if (!g_pNetGame)
         return;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+    CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
     DWORD now = GetTickCount();
     if (g_deviceLabel)
         g_deviceLabel->Begin();
@@ -106,13 +107,13 @@ void CChatBubble::Draw()
             entry->active = 0;
             continue;
         }
-        if ((WORD)player >= 1004 || !*(DWORD*)((BYTE*)players + 0x2a + (WORD)player * 4))
+        if ((WORD)player >= 1004 || !players->connected[(WORD)player])
             continue;
-        BYTE* info = *(BYTE**)((BYTE*)players + 0x1f8a + (WORD)player * 4);
-        BYTE* remote = info ? *(BYTE**)(info + 0x10) : 0;
-        if (!*(CPed**)(remote + 0x1dd) || !remote[0x10a])
+        CPlayerInfo* info = players->players[(WORD)player];
+        CRemotePlayer* remote = info ? info->remote : 0;
+        if (!remote->m_state.ped || !remote->m_state.playerState)
             continue;
-        CPed* ped = *(CPed**)((BYTE*)players->GetPlayer((WORD)player) + 0x1dd);
+        CPed* ped = players->GetPlayer((WORD)player)->m_state.ped;
         if (!ped)
             continue;
         if (!(ped->GetDistanceToLocalPlayer() <= entry->drawDistance))

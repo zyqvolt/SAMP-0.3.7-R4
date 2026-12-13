@@ -9,6 +9,8 @@
 #include "gui/cmdwindow.h"
 #include "main.h"
 #include "net/localplayer.h"
+#include "net/netgame.h"
+#include "net/playerpool.h"
 #include "net/vehiclepool.h"
 
 #include <DXUT.h>
@@ -353,9 +355,9 @@ void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control
 void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     // Native resolves these pointers even for events that do not dispatch a command.
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* players = *(BYTE**)(pools + 4);
-    CLocalPlayer* local = *(CLocalPlayer**)(players + 0x26);
+    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CPlayerPool* players = pools->players;
+    CLocalPlayer* local = players->local;
     switch (id)
     {
         case 4:

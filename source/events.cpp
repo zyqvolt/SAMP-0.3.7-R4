@@ -13,8 +13,6 @@
 #include <BitStream.h>
 #include <RakClientInterface.h>
 
-#include <static_assert.h>
-
 // R5 0x10118860..0x10118880
 CPed* g_driverPed = 0;
 static DWORD g_eventsPad1 = 0;
@@ -93,26 +91,12 @@ void GameProcessIncomingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD 
             break;
     }
 }
-#pragma pack(push, 1)
-struct ScmPoolsView
-{
-    CVehiclePool* vehicles;
-};
-struct ScmNetGameView
-{
-    RakClientInterface* client;
-    BYTE unknown04[0x2c];
-    BYTE unknown30[0x3ae];
-    ScmPoolsView* pools;
-};
-#pragma pack(pop)
-STATIC_ASSERT(offsetof(ScmNetGameView, pools) == 0x3de);
 // 0x00001ce0
 void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType)
 {
     if (g_pNetGame)
     {
-        CVehiclePool* pool = ((ScmNetGameView*)g_pNetGame)->pools->vehicles;
+        CVehiclePool* pool = ((CNetGame*)g_pNetGame)->pools->vehicles;
         RakNet::BitStream stream;
         switch (eventType)
         {
@@ -125,7 +109,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             break;
         }
         case 2:
@@ -137,7 +121,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             break;
         }
         case 3:
@@ -149,7 +133,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             CVehicle* vehicle = pool->Get((WORD)id);
             if (vehicle)
                 vehicle->SetColor((int)param2, (int)param3);
@@ -165,7 +149,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((ScmNetGameView*)g_pNetGame)->client->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"`", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             if (vehicle && vehicle->m_pGameVehicle)
             {
                 if (param2)

@@ -141,17 +141,17 @@ void ClientDrawPlayerTags()
 {
     if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 4);
+    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CPlayerPool* players = pools->players;
     g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
     g_devicePlayerTags->BeginHealthBar();
-    int highest = *(int*)((BYTE*)players + 0x2f3a);
+    int highest = players->largestId;
     for (DWORD counter = 0; (int)counter <= highest; counter++)
     {
         WORD id = (WORD)counter;
-        if (id >= 1004 || *(DWORD*)((BYTE*)players + 0x2a + id * 4) != 1)
+        if (id >= 1004 || players->connected[id] != 1)
             continue;
-        BYTE* entry = *(BYTE**)((BYTE*)players + 0x1f8a + id * 4);
+        BYTE* entry = (BYTE*)players->players[id];
         if (!entry)
             continue;
         BYTE* remote = *(BYTE**)(entry + 0x10);
@@ -634,7 +634,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
     void* plate = GameGetVehiclePlateTexture();
     if (plate && plate == pTexture && g_pNetGame)
     {
-        CVehiclePool* pool = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0);
+        CVehiclePool* pool = ((CNetGame*)g_pNetGame)->pools->vehicles;
         if (pool)
         {
             BYTE* vehicle = (BYTE*)pool->Get(pool->Find((void*)g_hookSavedEsi));
@@ -1003,14 +1003,14 @@ void ClientDrawLabels()
     if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
         return;
     g_devicePlayerTags->BeginLabel();
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 4);
+    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CPlayerPool* players = pools->players;
     g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
-    int highest = *(int*)((BYTE*)players + 0x2f3a);
+    int highest = players->largestId;
     int counter = 0;
     while (counter <= highest)
     {
-        if ((WORD)counter >= 1004 || *(DWORD*)((BYTE*)players + 0x2a + (WORD)counter * 4) != 1)
+        if ((WORD)counter >= 1004 || players->connected[(WORD)counter] != 1)
         {
             counter++;
             continue;
@@ -1182,8 +1182,8 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             g_pGame->EnableHUD(FALSE);
         if (g_renderChatBubble)
             g_renderChatBubble->Draw();
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x18))
-            (*(CLabelPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x18))->Draw();
+        if (g_pNetGame && ((CNetGame*)g_pNetGame)->pools->labels)
+            ((CNetGame*)g_pNetGame)->pools->labels->Draw();
         if (g_pChat)
             g_pChat->Draw();
         if (g_pInput)
@@ -1237,7 +1237,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
                 stream.Write(y);
                 float z = g_renderGroundHeight(x, y) + 2.0f;
                 stream.Write(z);
-                (*(RakClientInterface**)g_pNetGame)->RPC((int*)"w", &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+                ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"w", &stream, HIGH_PRIORITY, RELIABLE, 0, false);
             }
     }
 present:

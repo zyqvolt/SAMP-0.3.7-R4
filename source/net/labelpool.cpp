@@ -9,6 +9,7 @@
 #include "gui/gui.h"
 #include "gui/label.h"
 #include "main.h"
+#include "net/netgame.h"
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
@@ -94,9 +95,9 @@ void CLabelPool::Draw()
     CPed* local = g_pGame->GetPlayerPed();
     if (!local || !g_pNetGame)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 4);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0x0);
+    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CPlayerPool* players = pools->players;
+    CVehiclePool* vehicles = pools->vehicles;
     if (g_deviceLabel)
         g_deviceLabel->Begin();
     for (int id = 0; id < 2048; id++)
@@ -110,12 +111,12 @@ void CLabelPool::Draw()
         CVector position;
         if (entry->attachedPlayer != 0xffff)
         {
-            if (entry->attachedPlayer >= 1004 || !*(DWORD*)((BYTE*)players + 0x2a + entry->attachedPlayer * 4))
+            if (entry->attachedPlayer >= 1004 || !players->connected[entry->attachedPlayer])
                 continue;
             WORD player = entry->attachedPlayer;
             if (!players->GetPlayer(player)->IsActive())
                 continue;
-            CPed* ped = *(CPed**)((BYTE*)players->GetPlayer(player) + 0x1dd);
+            CPed* ped = players->GetPlayer(player)->m_state.ped;
             if (!ped)
                 continue;
             if (!(ped->GetDistanceToLocalPlayer() <= entry->drawDistance))

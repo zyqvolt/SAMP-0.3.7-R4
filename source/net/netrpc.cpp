@@ -1433,8 +1433,7 @@ void Chat(RPCParameters* parameters)
     if (player == localId)
     {
         CLocalPlayer* local = pool->local;
-        const BYTE* nameState = (const BYTE*)pool;
-        const char* name = *(const DWORD*)(nameState + 0x1e) >= 16 ? *(const char* const*)(nameState + 0xa) : (const char*)(nameState + 0xa);
+        const char* name = pool->localName.c_str();
         g_pChat->AddChatMessage(name, local->GetColorAsARGB(), text);
     }
     else if (player <= 1004)

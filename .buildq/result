@@ -1,0 +1,10 @@
+9d042b559fac43e18757a3d9f4844dba
+original code 878136 bytes (.text 930788 minus 52644 alignment filler + 8 data markers; 93.96% of raw .text); rebuilt functions 8345, matching 8337
+matching bytes 874566 (99.59%), non-matching rebuilt bytes 3466
+  SA-MP client       619243/622709    99.44%
+  DXUT               148822/148822   100.00%
+  C/C++ runtime       97407/97407    100.00%
+  Detours              7174/7174     100.00%
+  Windows import stubs     1920/1920     100.00%
+
+[exit 0]

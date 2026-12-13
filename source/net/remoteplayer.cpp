@@ -962,8 +962,7 @@ float CRemotePlayer::GetDistanceToLocalPlayer()
 // 0x000161a0
 void CRemotePlayer::EnterVehicle(WORD id, BOOL passenger)
 {
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0x0);
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
     CVehicle* vehicle = id < 2000 && vehicles->m_bNotEmpty[id] ? vehicles->m_pObjects[id] : 0;
     CPed* ped = m_state.ped;
     if (!ped || !vehicle || ped->IsInVehicle())
@@ -993,7 +992,7 @@ void CRemotePlayer::ChangeState(BYTE newState, BYTE oldState)
     CPed* ped = g_pGame->GetPlayerPed();
     if (!ped || !ped->IsInVehicle() || ped->IsPassenger())
         return;
-    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0);
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
     WORD id = vehicles->Find(ped->GetVehicle());
     if (id != m_state.vehicleId)
         return;

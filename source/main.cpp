@@ -383,7 +383,7 @@ void ClientGameLoop()
 void ClientRequestQuit()
 {
     if (g_pNetGame && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
-        (*(RakClientInterface**)g_pNetGame)->Disconnect(500, 0);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Disconnect(500, 0);
     g_clientQuitRequested = 1;
     g_clientQuitStarted = GetTickCount();
 }
@@ -424,8 +424,8 @@ void ClientDeviceObjectsLost()
         ((CLicensePlate*)g_devicePlateManager)->OnLostDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnLostDevice();
-    if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc))
-        (*(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc))->ShutdownMaterials();
+    if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))
+        (*(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))->ShutdownMaterials();
     if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x137))
         (*(ID3DXFont**)(g_deviceDeathWindow + 0x137))->OnLostDevice();
     if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13b))
@@ -465,14 +465,14 @@ void ClientDeviceObjectsLost()
     g_hookKeepBuffer = 0;
     if (g_pNetGame)
     {
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0);
+        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
         if (pool)
         {
             *(DWORD*)(pool + 0x17894) = 0;
-            (*(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0))->ShutdownLicensePlates();
+            (*(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc))->ShutdownLicensePlates();
         }
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x1c))
-            (*(CTextDrawPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x1c))->OnLostDevice();
+        if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))
+            (*(CTextDrawPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))->OnLostDevice();
     }
 }
 
@@ -533,7 +533,7 @@ void ClientDeviceObjectsReset()
     g_hookKeepBuffer = 1;
     if (g_pNetGame)
     {
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0);
+        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
         if (pool)
             *(DWORD*)(pool + 0x17894) = 1;
     }

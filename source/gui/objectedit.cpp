@@ -480,7 +480,7 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     g_pGame->ProcessInputEnabling();
     if (!g_pNetGame)
         return;
-    BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    BYTE* pool = (BYTE*)GetObjectEditNetGame()->pools->objects;
     // The original also accepts object ID 1000.
     if (id > 1000 || !*(DWORD*)(pool + 4 + id * 4))
         return;
@@ -661,7 +661,7 @@ void CObjectEdit::Render()
     if (editTarget == 1)
     {
         WORD id = objectId;
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        BYTE* pool = (BYTE*)GetObjectEditNetGame()->pools->objects;
         if (id <= 1000 && *(DWORD*)(pool + 4 + id * 4))
         {
             CEntity* object = *(CEntity**)(pool + 0xfa4 + id * 4);
@@ -730,7 +730,7 @@ void CObjectEdit::SendEditEndNotification(int status)
     stream.Write(x);
     stream.Write(y);
     stream.Write(z);
-    (*(RakClientInterface**)g_pNetGame)->RPC((int*)"u", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"u", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072ac0
@@ -746,7 +746,7 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
     value = (DWORD)attachedObjectSlot;
     stream.Write(value);
     stream.Write((const char*)info, 52);
-    (*(RakClientInterface**)g_pNetGame)->RPC((int*)"t", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"t", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072bc0

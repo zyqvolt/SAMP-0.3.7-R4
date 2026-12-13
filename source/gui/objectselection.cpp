@@ -6,6 +6,7 @@
 #include "gui/gui.h"
 #include "gui/objectedit.h"
 #include "main.h"
+#include "net/netgame.h"
 #include "net/objectpool.h"
 
 #include <BitStream.h>
@@ -33,7 +34,7 @@ WORD CObjectSelection::DefineObject()
     CVector origin, end;
     ObjectEditBuildCursorRay(150.0f, &origin, &end);
     // Reload the network/pool globals after the cursor-ray helper.
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    CObjectPool* pool = ((CNetGame*)g_pNetGame)->pools->objects;
     return pool->FindInRay(150.0f, &origin, &end);
 }
 
@@ -42,7 +43,7 @@ void CObjectSelection::DrawLabels()
 {
     if (!g_pNetGame)
         return;
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    CObjectPool* pool = ((CNetGame*)g_pNetGame)->pools->objects;
     // The original also accepts object ID 1000.
     if (!pool->IsActive(objectId))
         return;
@@ -111,7 +112,7 @@ void CObjectSelection::Draw()
     WORD id = DefineObject();
     if (id == 0xffff)
         return;
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    CObjectPool* pool = ((CNetGame*)g_pNetGame)->pools->objects;
     if (id > 1000 || !*(DWORD*)((BYTE*)pool + 4 + id * 4))
         return;
     CEntity* object = pool->Get(id);
@@ -127,7 +128,7 @@ void CObjectSelection::Draw()
 // 0x0006dcd0
 void CObjectSelection::SendNotification()
 {
-    BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    BYTE* pool = (BYTE*)((CNetGame*)g_pNetGame)->pools->objects;
     WORD id = objectId;
     if (id > 1000 || !*(DWORD*)(pool + 4 + id * 4))
         return;
@@ -143,7 +144,7 @@ void CObjectSelection::SendNotification()
     stream.Write(matrix.position.x);
     stream.Write(matrix.position.y);
     stream.Write(matrix.position.z);
-    (*(RakClientInterface**)g_pNetGame)->RPC((int*)"\x1b", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"\x1b", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x0006de40

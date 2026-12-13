@@ -367,8 +367,8 @@ void CLocalPlayer::ProcessSurfing()
     WORD vehicleId = 0xffff, objectId = 0xffff;
     DWORD mode = 0;
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0x0);
-    CObjectPool* objects = *(CObjectPool**)(pools + 0xc);
+    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
+    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
     if (floor)
     {
         vehicleId = vehicles->Find(floor);
@@ -543,13 +543,8 @@ void CLocalPlayer::SendSpawnRequest()
 // 0x00003be0
 void CLocalPlayer::SetSpawnInfo(const void* info)
 {
-    const LocalSpawnInfo* spawn = (const LocalSpawnInfo*)info;
-    // R5 rejects spawn info outside the world bounds.
-    if (GameIsCameraPointValid(&spawn->position))
-    {
-        m_state.spawnInfo = *spawn;
-        m_state.hasSpawnInfo = 1;
-    }
+    m_state.spawnInfo = *(const LocalSpawnInfo*)info;
+    m_state.hasSpawnInfo = 1;
 }
 
 // 0x00003c20
@@ -617,7 +612,7 @@ BOOL CLocalPlayer::Spawn()
 // 0x00003ed0
 void CLocalPlayer::SetColor(DWORD color)
 {
-    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
     PlayerColors::Set(pool->localId, color);
 }
 
@@ -631,7 +626,7 @@ DWORD CLocalPlayer::GetColorAsRGBA()
 // 0x00003f20
 DWORD CLocalPlayer::GetColorAsARGB()
 {
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
     WORD player = players->localId;
     DWORD color = PlayerColors::Get(player);
     return (color >> 8) | 0xff000000;
@@ -725,7 +720,7 @@ void CLocalPlayer::ToggleSpectating(BOOL enabled)
 // 0x00004230
 void CLocalPlayer::SpectateVehicle(WORD id)
 {
-    CVehiclePool* pool = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0);
+    CVehiclePool* pool = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
     if (pool && id < 2000 && pool->m_bNotEmpty[id])
     {
         m_state.spectateType = 2;
@@ -1282,7 +1277,7 @@ void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
     stream.Write(flag);
     ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"\x1a", &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
     // Native looks up the vehicle only after sending, even for invalid IDs.
-    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0);
+    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
     if (vehicle < 2000 && vehicles->m_bNotEmpty[vehicle])
     {
         CVehicle* object = vehicles->m_pObjects[vehicle];
@@ -1299,7 +1294,7 @@ void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
 void CLocalPlayer::ExitVehicle(int vehicle)
 {
     RakNet::BitStream stream;
-    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x0);
+    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
     WORD id = (WORD)vehicle;
     if (id < 2000 && vehicles->m_bNotEmpty[id])
     {

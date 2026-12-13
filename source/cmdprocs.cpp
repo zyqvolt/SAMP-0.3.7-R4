@@ -13,6 +13,8 @@
 #include "gui/scoreboard.h"
 #include "main.h"
 #include "net/localplayer.h"
+#include "net/netgame.h"
+#include "net/playerpool.h"
 
 #include <BitStream.h>
 #include <DXUT.h>
@@ -35,9 +37,9 @@ void Commands::Default(char* params)
 {
     if (g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        BYTE* players = *(BYTE**)(pools + 4);
-        (*(CLocalPlayer**)(players + 0x26))->Chat(params);
+        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+        CPlayerPool* players = pools->players;
+        players->local->Chat(params);
     }
 }
 
@@ -437,7 +439,7 @@ void Commands::SendRconCommand(char* params)
     DWORD length = (DWORD)strlen(params);
     stream.Write(length);
     stream.Write(params, (int)length);
-    (*(RakClientInterface**)g_pNetGame)->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
+    ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
 }
 
 // 0x00069110

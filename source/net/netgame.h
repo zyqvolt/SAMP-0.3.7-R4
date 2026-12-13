@@ -58,18 +58,18 @@ STATIC_ASSERT(offsetof(CNetGameSettings, worldHour) == 0x2c);
 STATIC_ASSERT(offsetof(CNetGameSettings, playerMarkersMode) == 0x30);
 STATIC_ASSERT(offsetof(CNetGameSettings, showNameTags) == 0x38);
 STATIC_ASSERT(offsetof(CNetGameSettings, limitGlobalChatRadius) == 0x39);
-// R5 order (CNetGame::Get*Pool and the game loop read these offsets)
 struct CNetGamePools
 {
-    CVehiclePool* vehicles;   // 0x00
-    CPlayerPool* players;     // 0x04
-    CPickupPool* pickups;     // 0x08
-    CObjectPool* objects;     // 0x0c
-    CActorPool* actors;       // 0x10
-    CGangZonePool* gangZones; // 0x14
-    CLabelPool* labels;       // 0x18
-    CTextDrawPool* textDraws; // 0x1c
-    CMenuPool* menus;         // 0x20
+    // R4 order (InitializePools 0x10008530)
+    CMenuPool* menus;         // 0x00
+    CActorPool* actors;       // 0x04
+    CPlayerPool* players;     // 0x08
+    CVehiclePool* vehicles;   // 0x0c
+    CPickupPool* pickups;     // 0x10
+    CObjectPool* objects;     // 0x14
+    CGangZonePool* gangZones; // 0x18
+    CLabelPool* labels;       // 0x1c
+    CTextDrawPool* textDraws; // 0x20
 };
 class CNetGame
 {
@@ -211,8 +211,8 @@ public:
         BYTE nativeState[0x3e2];
         struct
         {
-            RakClientInterface* rakClient; // 0x00
-            BYTE unknown04[0x2c];
+            BYTE unknown00[0x2c];
+            RakClientInterface* rakClient; // 0x2c in R4; R5 moved it to 0x00
             char hostOrIp[257];
             char hostName[257];
             BYTE disableVehicleCollisions;
@@ -250,7 +250,7 @@ public:
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CNetGamePools) == 0x24);
 STATIC_ASSERT(offsetof(CNetGame, pools) == 0x3de);
-STATIC_ASSERT(offsetof(CNetGame, rakClient) == 0x00);
+STATIC_ASSERT(offsetof(CNetGame, rakClient) == 0x2c);
 STATIC_ASSERT(offsetof(CNetGame, hostOrIp) == 0x30);
 STATIC_ASSERT(offsetof(CNetGame, hostName) == 0x131);
 STATIC_ASSERT(offsetof(CNetGame, disableVehicleCollisions) == 0x232);

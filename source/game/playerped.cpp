@@ -51,6 +51,7 @@ const Scripting::OpcodeInfo g_pedSelectInteriorCommand = {0x4bb, {0x69, 0x0, 0x0
 const Scripting::OpcodeInfo g_pedTrainCameraCommand = {0x158, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 const Scripting::OpcodeInfo g_pedDeleteArrowCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 const Scripting::OpcodeInfo g_pedArrowColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const Scripting::OpcodeInfo g_pedRestartIfWastedCommand = {0x16c, "ffffi"};
 const Scripting::OpcodeInfo g_pedControllableCommand = {0x1b4, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 const Scripting::OpcodeInfo g_pedSetArmedWeaponCommand = {0x1b9, "ii"};
 const Scripting::OpcodeInfo g_pedGetCurrentWeaponCommand = {0x470, "iv"};
@@ -789,7 +790,7 @@ void CPed::PutIntoVehicle(int vehicle, int seat)
     if (g_pNetGame)
     {
         BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        CVehiclePool* pool = *(CVehiclePool**)(pools + 0x0);
+        CVehiclePool* pool = *(CVehiclePool**)(pools + 0xc);
         WORD id = pool->Find(backend);
         if (id == 0xffff || id > 2000)
             return;
@@ -922,17 +923,8 @@ void CPed::ClearDuckingFlag()
 // 0x000ac750
 void CPed::SetSpawnInfo(const CVector* position, float rotation)
 {
-    // GTA SA spawn state.
-    *(WORD*)0xa4326c = 0;
-    DWORD* destination = (DWORD*)0xa43318;
-    const DWORD* coordinates = (const DWORD*)position;
-    memcpy(destination, coordinates, 4);
-    destination[1] = coordinates[1];
-    destination[2] = coordinates[2];
-    DWORD rotationBits;
-    memcpy(&rotationBits, &rotation, sizeof(rotationBits));
-    *(DWORD*)0xa432e8 = rotationBits;
-    *(DWORD*)0xa432c0 = 0;
+    // R4: RESTART_IF_WASTED_AT (R5 writes the GTA restart point directly).
+    Scripting::ProcessCommand(&g_pedRestartIfWastedCommand, position->x, position->y, position->z, rotation, 0);
 }
 
 // 0x000ac790
@@ -2884,9 +2876,9 @@ void CPed::SetBulletData(PedBulletData* data)
     *(CVector*)(m_bulletData + offsetof(PedBulletData, offset)) = data->offset;
     if (m_nPlayerNumber || !g_pNetGame)
         return;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x8);
     if (players)
-        (*(CLocalPlayer**)((BYTE*)players + 0x26))->SendBullet(data);
+        (*(CLocalPlayer**)((BYTE*)players + 0x2a))->SendBullet(data);
 }
 
 // 0x000af340

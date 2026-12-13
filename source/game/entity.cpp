@@ -7,9 +7,21 @@
 #include "game/util.h"
 #include "gui/chatwindow.h"
 #include "main.h"
+#include "net/localplayer.h"
+#include "net/netgame.h"
+#include "net/playerpool.h"
 
 #include <math.h>
 #include <string.h>
+
+enum
+{
+    NetGamePoolsOffset = offsetof(CNetGame, pools),
+    PlayerPoolOffset = offsetof(CNetGamePools, players),
+    PoolLocalOffset = offsetof(CPlayerPool, local),
+    LocalSpectatingOffset = offsetof(CLocalPlayer, m_state) + offsetof(LocalPlayerState, spectating),
+    LocalRCModeOffset = offsetof(CLocalPlayer, m_state) + offsetof(LocalPlayerState, rcMode)
+};
 // R5 0x100ec50c
 extern const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // R5 0x100ec54c (pooled float literal 100000.0f)
@@ -600,15 +612,15 @@ __declspec(naked) float CEntity::GetDistanceToLocalPlayer()
         mov eax,g_pNetGame
         test eax,eax
         jz branch_1009ef7f
-        mov ecx,dword ptr [eax + 0x3de]
-        mov edx,dword ptr [ecx + 0x4]
-        mov eax,dword ptr [edx + 0x26]
+        mov ecx,dword ptr [eax + NetGamePoolsOffset]
+        mov edx,dword ptr [ecx + PlayerPoolOffset]
+        mov eax,dword ptr [edx + PoolLocalOffset]
         test eax,eax
         jz branch_1009ef78
-        mov ecx,dword ptr [eax + 0x108]
+        mov ecx,dword ptr [eax + LocalSpectatingOffset]
         test ecx,ecx
         jnz branch_1009ef63
-        mov ecx,dword ptr [eax + 0x1d0]
+        mov ecx,dword ptr [eax + LocalRCModeOffset]
         test ecx,ecx
         jz branch_1009ef78
     branch_1009ef63:
@@ -698,15 +710,15 @@ __declspec(naked) float CEntity::GetDistanceToLocalPlayerNoHeight()
         mov eax,g_pNetGame
         test eax,eax
         jz branch_1009f0af
-        mov ecx,dword ptr [eax + 0x3de]
-        mov edx,dword ptr [ecx + 0x4]
-        mov eax,dword ptr [edx + 0x26]
+        mov ecx,dword ptr [eax + NetGamePoolsOffset]
+        mov edx,dword ptr [ecx + PlayerPoolOffset]
+        mov eax,dword ptr [edx + PoolLocalOffset]
         test eax,eax
         jz branch_1009f0a8
-        mov ecx,dword ptr [eax + 0x108]
+        mov ecx,dword ptr [eax + LocalSpectatingOffset]
         test ecx,ecx
         jnz branch_1009f093
-        mov ecx,dword ptr [eax + 0x1d0]
+        mov ecx,dword ptr [eax + LocalRCModeOffset]
         test ecx,ecx
         jz branch_1009f0a8
     branch_1009f093:

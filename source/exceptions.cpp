@@ -27,15 +27,15 @@ static DWORD g_exceptionsPad = 0;
 void ClientDumpNetworkState(char* text)
 {
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* players = *(BYTE**)(pools + 4);
+    BYTE* players = *(BYTE**)(pools + 8);
     char line[16384];
     text[0] = 0;
     sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*g_clientCrashPedContext);
     for (WORD index = 0; index != 1004; ++index)
     {
-        if (index < 1004 && *(BOOL*)(players + 0x2a + index * 4))
+        if (index < 1004 && *(BOOL*)(players + 0xfde + index * 4))
         {
-            BYTE* remote = *(BYTE**)(players + 0x1f8a + index * 4);
+            BYTE* remote = *(BYTE**)(players + 0x2e + index * 4);
             BYTE* player = remote ? *(BYTE**)(remote + 0x10) : 0;
             sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player[0x10a], (unsigned)*(WORD*)(player + 0x1e7));
             strcat(text, line);
@@ -109,7 +109,7 @@ void ClientConstructCrashText(BOOL includeModules)
     sprintf(g_clientCrashText,
             "SA-MP %s\r\nException At Address: 0x%08X\r\nBase: 0x%08X\r\n\r\nRegisters:\r\nEAX: 0x%08X\tEBX: 0x%08X\tECX: 0x%08X\tEDX: 0x%08X\r\nESI: 0x%08X\tEDI: 0x%08X\tEBP: "
             "0x%08X\tESP: 0x%08X\r\nEFLAGS: 0x%08X\r\n\r\nStack:\r\n",
-            "0.3.7-R5",
+            "0.3.7-R4",
             c->Eip, g_clientModule, c->Eax, c->Ebx, c->Ecx, c->Edx, c->Esi, c->Edi, c->Ebp, c->Esp, c->EFlags);
 
     ClientDumpMemory((const BYTE*)g_clientExceptionContext->Esp, 640, g_clientCrashText, TRUE);

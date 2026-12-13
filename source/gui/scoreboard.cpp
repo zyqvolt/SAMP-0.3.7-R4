@@ -79,7 +79,7 @@ void CScoreboard::SendNotification()
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
-        (*(RakClientInterface**)g_pNetGame)->RPC((int*)"\x17", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)"\x17", &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Close(true);
 }
@@ -162,7 +162,7 @@ void CScoreboard::Draw()
         return;
     if (g_pNetGame)
     {
-        CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+        CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
         int count = players->GetCount(FALSE) + 1;
         if (count != playerCount)
         {
@@ -186,7 +186,7 @@ void CScoreboard::Draw()
     int count = 0;
     if (g_pNetGame)
     {
-        CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+        CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
         if (players)
             count = players->GetCount(FALSE) + 1;
     }

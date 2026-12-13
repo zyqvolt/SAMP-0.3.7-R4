@@ -26,7 +26,7 @@
 ??1CActorPool@@QAE@XZ
 ?Create@CActorPool@@QAEHPBUActorCreateInfo@@@Z
 ?GetLocalPlayer@CPlayerPool@@QAEPAVCLocalPlayer@@XZ
-?GetLargestId@CVehiclePool@@QAEHXZ
+?GetRakClient@CNetGame@@QAEPAVRakClientInterface@@XZ
 ?GameProcessIncomingEvent@@YAXGKGKK@Z
 ?GamePlayerDriverOpcode@@YAXXZ
 ??$Write@K@BitStream@RakNet@@QAEXK@Z
@@ -430,7 +430,7 @@ sqrtf
 ?ScrCustomModelDownload@@YAXPAURPCParameters@@@Z
 ?Chat@@YAXPAURPCParameters@@@Z
 ?RegisterRPCs@@YAXPAVRakClientInterface@@@Z
-?GetRakClient@CNetGame@@QAEPAVRakClientInterface@@XZ
+?GetLargestId@CVehiclePool@@QAEHXZ
 ?IsActive@CObjectPool@@QAEKG@Z
 ?UpdateLargestId@CObjectPool@@QAEXXZ
 ??0CObjectPool@@QAE@XZ
@@ -696,7 +696,7 @@ atan2f
 ?EncryptDatagramBuffer@@YAXEEPAEI@Z
 ?EncodeDatagram@@YAXPAEPBEPAH@Z
 ?SetDatagramPort@SocketLayer@@SAXG@Z
-?GetLocalScore@CPlayerPool@@QAEHXZ
+?GetWriteOffset@BitStream@RakNet@@QBEHXZ
 ??0BitStream@RakNet@@QAE@XZ
 ??0BitStream@RakNet@@QAE@H@Z
 ??0BitStream@RakNet@@QAE@PAEI_N@Z
@@ -3289,7 +3289,7 @@ atan2f
 ?GetPing@CPlayerInfo@@QAEKXZ
 ?GetScore@CPlayerPool@@QAEHG@Z
 ?GetPing@CPlayerPool@@QAEKG@Z
-?GetWriteOffset@BitStream@RakNet@@QBEHXZ
+?GetLocalScore@CPlayerPool@@QAEHXZ
 ?GetLocalPing@CPlayerPool@@QAEKXZ
 ?GetLittleFontHeight@CFonts@@QAEHXZ
 ?ScoreboardSwapRows@@YAXPAUScoreboardRow@@0@Z

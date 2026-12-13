@@ -33,7 +33,7 @@ CPlayerInfo* CPlayerPool::GetPlayerInfo(WORD player)
 {
     if (player <= 1004)
     {
-        CPlayerInfo* entry = *(CPlayerInfo**)((BYTE*)this + 0x1f8a + (DWORD)player * 4);
+        CPlayerInfo* entry = *(CPlayerInfo**)((BYTE*)this + offsetof(CPlayerPool, players) + (DWORD)player * 4);
         if (entry)
             return entry;
     }
@@ -56,7 +56,7 @@ void CPlayerPool::SetLocalPlayerName(const char* text)
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
 {
     if (player <= 1004)
-        *(CPlayerInfo**)((BYTE*)this + 0x1f8a + (DWORD)player * 4) = info;
+        *(CPlayerInfo**)((BYTE*)this + offsetof(CPlayerPool, players) + (DWORD)player * 4) = info;
 }
 
 // R5 address to verify
@@ -222,7 +222,7 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     if (id <= 1004)
     {
         BYTE* state = (BYTE*)this;
-        CPlayerInfo** slot = (CPlayerInfo**)(state + 0x1f8a + id * 4);
+        CPlayerInfo** slot = (CPlayerInfo**)(state + offsetof(CPlayerPool, players) + id * 4);
         *slot = info;
         if (info)
         {
@@ -232,7 +232,7 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
                 CRemotePlayer* remote = *slot ? (*slot)->remote : 0;
                 remote->m_state.isNpc = 1;
             }
-            *(DWORD*)(state + 0x2a + id * 4) = 1;
+            *(DWORD*)(state + offsetof(CPlayerPool, connected) + id * 4) = 1;
             UpdateLargestId();
             return TRUE;
         }
@@ -319,7 +319,7 @@ int CPlayerPool::GetScore(WORD player)
     BYTE* entry;
     if (player > 1004)
         goto noEntry;
-    entry = *(BYTE**)((BYTE*)this + 0x1f8a + player * 4);
+    entry = *(BYTE**)((BYTE*)this + offsetof(CPlayerPool, players) + player * 4);
     if (!entry)
     {
     noEntry:
@@ -334,7 +334,7 @@ DWORD CPlayerPool::GetPing(WORD player)
     BYTE* entry;
     if (player > 1004)
         goto noEntry;
-    entry = *(BYTE**)((BYTE*)this + 0x1f8a + player * 4);
+    entry = *(BYTE**)((BYTE*)this + offsetof(CPlayerPool, players) + player * 4);
     if (!entry)
     {
     noEntry:
@@ -360,7 +360,7 @@ DWORD CPlayerPool::IsConnected(WORD player)
 {
     if (player >= 1004)
         return 0;
-    return *(DWORD*)((BYTE*)this + 0x2a + player * 4);
+    return *(DWORD*)((BYTE*)this + offsetof(CPlayerPool, connected) + player * 4);
 }
 
 // R5 address to verify
@@ -369,7 +369,7 @@ DWORD CPlayerPool::GetPlayerInfoFlag(WORD player)
     BYTE* entry;
     if (player > 1004)
         goto noEntry;
-    entry = *(BYTE**)((BYTE*)this + 0x1f8a + player * 4);
+    entry = *(BYTE**)((BYTE*)this + offsetof(CPlayerPool, players) + player * 4);
     if (!entry)
     {
     noEntry:
@@ -474,7 +474,7 @@ const char* CPlayerPool::GetName(WORD player)
         return localName.c_str();
     BYTE* entry = 0;
     if (player <= 1004)
-        entry = *(BYTE**)(state + 0x1f8a + player * 4);
+        entry = *(BYTE**)(state + offsetof(CPlayerPool, players) + player * 4);
     if (!entry)
         return 0;
     return *(DWORD*)(entry + 0x2c) >= 16 ? *(char**)(entry + 0x18) : (char*)entry + 0x18;
@@ -508,7 +508,7 @@ void CPlayerPool::SetScore(WORD id, int value)
     }
     if (id > 1004)
         return;
-    CPlayerInfo* info = *(CPlayerInfo**)((BYTE*)this + 0x1f8a + (DWORD)id * 4);
+    CPlayerInfo* info = *(CPlayerInfo**)((BYTE*)this + offsetof(CPlayerPool, players) + (DWORD)id * 4);
     if (info)
         info->score = value;
 }
@@ -523,7 +523,7 @@ void CPlayerPool::SetPing(WORD id, DWORD value)
     }
     if (id > 1004)
         return;
-    CPlayerInfo* info = *(CPlayerInfo**)((BYTE*)this + 0x1f8a + (DWORD)id * 4);
+    CPlayerInfo* info = *(CPlayerInfo**)((BYTE*)this + offsetof(CPlayerPool, players) + (DWORD)id * 4);
     if (info)
         info->ping = value;
 }

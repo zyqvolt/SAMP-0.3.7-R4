@@ -2230,14 +2230,14 @@ void ScrDeathMessage(RPCParameters* parameters)
         if (victimId < 1004)
         {
             slot = (BYTE*)pool + victimId * 4;
-            isConn = *(DWORD*)(slot + 0x2a);
+            isConn = *(DWORD*)(slot + offsetof(CPlayerPool, connected));
         }
         if (isConn)
         {
             victimName = pool->GetName(victimId);
             CPlayerInfo* entry = 0;
             if (victimId <= 1004)
-                entry = *(CPlayerInfo**)(slot + 0x1f8a);
+                entry = *(CPlayerInfo**)(slot + offsetof(CPlayerPool, players));
             if (entry)
                 victimColor = entry->GetRemotePlayer()->GetColorAsARGB();
             else

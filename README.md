@@ -2,6 +2,12 @@
 
 The SA-MP 0.3.7-R4 client, being reconstructed from the original binary. The source starts from the 0.3.7-R5 source and is matched against the official 0.3.7-R4 `samp.dll` in `original/`.
 
+## Support the project
+
+If you find this project useful, please consider giving the repository a star.
+
+If you think my work deserves a coffee, you can [buy me one on Ko-fi](https://ko-fi.com/zyqvolt). Thank you for your support!
+
 ## Dependencies
 
 RakNet, zlib, LZMA, and TTMath are pinned Git submodules under `third-party/`.\
